@@ -1,0 +1,47 @@
+# ──────────────────────────────────────────────
+# .NET
+# ──────────────────────────────────────────────
+ExamSystem/**/bin/
+ExamSystem/**/obj/
+ExamSystem/**/*.user
+ExamSystem/**/*.suo
+ExamSystem/**/*.vsidx
+ExamSystem/**/*.cache
+ExamSystem/**/*.db
+ExamSystem/**/.wsuo
+ExamSystem/**/.futdcache.v2
+ExamSystem/.vs/
+
+# ──────────────────────────────────────────────
+# Angular / Node
+# ──────────────────────────────────────────────
+exam-system-frontend/node_modules/
+exam-system-frontend/dist/
+exam-system-frontend/.angular/
+exam-system-frontend/tmp/
+exam-system-frontend/out-tsc/
+
+# ──────────────────────────────────────────────
+# IDE
+# ──────────────────────────────────────────────
+.vs/
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+*.swp
+*.swo
+
+# ──────────────────────────────────────────────
+# OS files
+# ──────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# ──────────────────────────────────────────────
+# Logs & temp
+# ──────────────────────────────────────────────
+*.log
+*.tmp
+/null

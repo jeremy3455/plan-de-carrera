@@ -1,0 +1,112 @@
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h2>Exam<span>System</span></h2>
+      <p>Panel Admin</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/create" routerLinkActive="active">
+        Crear Examen
+      </a>
+      <a routerLink="/admin/questions" routerLinkActive="active">
+        Gestionar Preguntas
+      </a>
+      <a routerLink="/admin/monitor" routerLinkActive="active">
+        Monitoreo
+      </a>
+    </nav>
+
+    <button class="btn-logout" (click)="logout()">Cerrar sesión</button>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <div class="page-header">
+      <h1>Monitoreo de Exámenes</h1>
+      <p>Visualiza el progreso de los estudiantes en tiempo real</p>
+    </div>
+
+    <!-- Exam selector -->
+    <div class="exam-selector">
+      <label>Seleccionar examen</label>
+      <div class="exam-chips">
+        <button
+          *ngFor="let exam of exams"
+          [class.selected]="selectedExamId === exam.examId"
+          (click)="selectExam(exam.examId)">
+          {{ exam.title }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Auto refresh -->
+    <div class="controls-bar" *ngIf="selectedExamId">
+      <button class="btn-refresh" [class.active]="isAutoRefreshing" (click)="toggleAutoRefresh()">
+        {{ isAutoRefreshing ? 'Detener actualización' : 'Actualizar cada 10s' }}
+      </button>
+      <button class="btn-refresh" (click)="loadMonitoringData()">
+        &#8635; Actualizar ahora
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" *ngIf="loading">
+      <div class="spinner"></div>
+      <p>Cargando datos de monitoreo...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="error-alert" *ngIf="error">{{ error }}</div>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="!loading && !error && !selectedExamId">
+      <p>Selecciona un examen para ver el monitoreo</p>
+    </div>
+
+    <!-- Monitoring data -->
+    <div class="monitoring-grid" *ngIf="!loading && !error && monitoringData.length > 0">
+      <div class="monitor-card" *ngFor="let entry of monitoringData">
+        <div class="student-header">
+          <div class="student-avatar">{{ entry.studentName?.charAt(0) || '?' }}</div>
+          <div class="student-info">
+            <strong>{{ entry.studentName || 'Estudiante' }}</strong>
+            <span>{{ entry.studentEmail || '' }}</span>
+          </div>
+          <span class="status-badge" [style.border-color]="getStatusColor(entry.status)">
+            {{ entry.status || 'Desconocido' }}
+          </span>
+        </div>
+
+        <div class="progress-info">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="entry.progressPercent || 0"></div>
+          </div>
+          <span class="progress-text">{{ entry.progressPercent || 0 }}%</span>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat">
+            <span class="stat-label">Respondidas</span>
+            <span class="stat-value">{{ entry.answeredCount || 0 }}/{{ entry.totalQuestions || 0 }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Tiempo</span>
+            <span class="stat-value">{{ entry.elapsedTime || '0:00' }}</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Puntaje</span>
+            <span class="stat-value">{{ entry.currentScore != null ? entry.currentScore : '-' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No data -->
+    <div class="empty-state" *ngIf="!loading && !error && selectedExamId && monitoringData.length === 0">
+      <p>No hay estudiantes activos en este examen</p>
+    </div>
+  </div>
+</div>

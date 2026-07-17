@@ -1,0 +1,175 @@
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h2>Exam<span>System</span></h2>
+      <p>Panel Admin</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/create" routerLinkActive="active">
+        Crear Examen
+      </a>
+      <a routerLink="/admin/questions" routerLinkActive="active">
+        Gestionar Preguntas
+      </a>
+      <a routerLink="/admin/monitor" routerLinkActive="active">
+        Monitoreo
+      </a>
+    </nav>
+
+    <button class="btn-logout" (click)="logout()">Cerrar sesión</button>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <div class="page-header">
+      <h1>Gestionar Preguntas</h1>
+      <p>Crea, edita y elimina preguntas para los exámenes</p>
+    </div>
+
+    <!-- Exam selector -->
+    <div class="exam-selector">
+      <label>Seleccionar examen</label>
+      <div class="exam-chips">
+        <button
+          *ngFor="let exam of exams"
+          [class.selected]="selectedExamId === exam.examId"
+          (click)="selectExam(exam.examId)">
+          {{ exam.title }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Action bar -->
+    <div class="action-bar" *ngIf="selectedExamId && !showForm">
+      <h2 class="section-title">
+        Preguntas ({{ questions.length }})
+      </h2>
+      <button class="btn-add" (click)="openNewQuestion()">
+        + Nueva pregunta
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div class="loading" *ngIf="loadingQuestions">
+      <div class="spinner"></div>
+      <p>Cargando preguntas...</p>
+    </div>
+
+    <!-- Error -->
+    <div class="error-alert" *ngIf="error && !showForm">{{ error }}</div>
+    <div class="success-alert" *ngIf="success && !showForm">{{ success }}</div>
+
+    <!-- Question list -->
+    <div class="questions-list" *ngIf="!loadingQuestions && selectedExamId && questions.length > 0 && !showForm">
+      <div class="question-item" *ngFor="let q of questions">
+        <div class="question-item-header">
+          <div class="question-type-badge">{{ getTypeLabel(q.questionType) }}</div>
+          <span class="question-points">{{ q.points || 1 }} pts</span>
+        </div>
+        <p class="question-item-text">{{ q.questionText }}</p>
+        <div class="question-item-options" *ngIf="q.options && q.options.length > 0">
+          <div class="option-row" *ngFor="let opt of q.options; let i = index">
+            <span class="option-marker" [class.correct]="opt.isCorrect">
+              {{ opt.isCorrect ? '\u2713' : '' }}
+            </span>
+            <span>{{ opt.optionText }}</span>
+          </div>
+        </div>
+        <div class="question-item-actions">
+          <button class="btn-edit" (click)="openEditQuestion(q)">&#9998; Editar</button>
+          <button class="btn-delete" (click)="deleteQuestion(q.questionId)">&#10005; Eliminar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="!loadingQuestions && selectedExamId && questions.length === 0 && !showForm">
+      <p>No hay preguntas para este examen</p>
+      <button class="btn-add" (click)="openNewQuestion()">+ Agregar primera pregunta</button>
+    </div>
+
+    <!-- No exam selected -->
+    <div class="empty-state" *ngIf="!selectedExamId && !showForm">
+      <p>Selecciona un examen para gestionar sus preguntas</p>
+    </div>
+
+    <!-- Question form -->
+    <div class="form-overlay" *ngIf="showForm">
+      <div class="form-modal">
+        <div class="form-modal-header">
+          <h2>{{ editingQuestionId ? 'Editar Pregunta' : 'Nueva Pregunta' }}</h2>
+          <button class="btn-close" (click)="closeForm()">✕</button>
+        </div>
+
+        <form [formGroup]="questionForm" (ngSubmit)="onSubmit()">
+          <div class="form-row">
+            <div class="form-group">
+              <label>ID del Examen</label>
+              <input type="number" formControlName="examId" placeholder="Ej: 1">
+            </div>
+            <div class="form-group">
+              <label>Puntos</label>
+              <input type="number" formControlName="points" placeholder="1">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Tipo de pregunta</label>
+            <div class="type-selector">
+              <button type="button"
+                *ngFor="let type of questionTypes"
+                [class.active]="questionType === type.value"
+                (click)="questionForm.get('questionType')?.setValue(type.value); onTypeChange(type.value)">
+                {{ type.label }}
+              </button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Pregunta</label>
+            <textarea formControlName="questionText"
+              placeholder="Escribe aquí la pregunta..."
+              rows="4"></textarea>
+          </div>
+
+          <div class="options-section" *ngIf="questionType !== 'OpenText'">
+            <div class="options-header">
+              <label>Opciones de respuesta</label>
+              <button type="button" class="btn-add-option" (click)="addOption()">
+                + Agregar opción
+              </button>
+            </div>
+
+            <div class="option-item"
+              *ngFor="let option of options.controls; let i = index"
+              [formGroup]="$any(option)">
+              <input type="text" formControlName="optionText"
+                [placeholder]="'Opción ' + (i + 1)">
+              <label class="correct-label">
+                <input type="checkbox" formControlName="isCorrect">
+                Correcta
+              </label>
+              <button type="button" class="btn-remove" (click)="removeOption(i)"
+                *ngIf="options.length > 2">✕</button>
+            </div>
+          </div>
+
+          <div class="success-alert" *ngIf="success">{{ success }}</div>
+          <div class="error-alert" *ngIf="error">{{ error }}</div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="closeForm()">Cancelar</button>
+            <button type="submit" class="btn-submit"
+              [disabled]="loading || questionForm.invalid">
+              {{ loading ? 'Guardando...' : (editingQuestionId ? 'Actualizar' : 'Guardar pregunta') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>

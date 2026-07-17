@@ -1,0 +1,113 @@
+<div class="login-container">
+
+  <!-- Panel izquierdo decorativo -->
+  <div class="login-left">
+    <div class="brand">Exam<span>System</span></div>
+    <h2>Plataforma de<br>Exámenes Online</h2>
+    <p>Gestiona, aplica y monitorea exámenes de forma segura y profesional.</p>
+
+    <div class="features">
+      <div class="feature-item">
+        <span class="dot"></span>
+        Autenticación segura con OTP
+      </div>
+      <div class="feature-item">
+        <span class="dot"></span>
+        Múltiples tipos de preguntas
+      </div>
+      <div class="feature-item">
+        <span class="dot"></span>
+        Monitoreo en tiempo real
+      </div>
+      <div class="feature-item">
+        <span class="dot"></span>
+        Resultados automáticos
+      </div>
+    </div>
+  </div>
+
+  <!-- Panel derecho con el formulario -->
+  <div class="login-right">
+    <div class="login-card">
+
+      <div class="login-header">
+        <h1>Bienvenido de nuevo</h1>
+        <p>Ingresa tus credenciales para continuar</p>
+      </div>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+
+        <div class="form-group">
+          <label>Correo electrónico</label>
+          <input
+            type="email"
+            formControlName="email"
+            placeholder="correo@ejemplo.com"
+            [class.invalid]="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+          <span class="error-msg"
+            *ngIf="loginForm.get('email')?.invalid && loginForm.get('email')?.touched">
+            Ingresa un correo válido
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label>Contraseña</label>
+          <input
+            type="password"
+            formControlName="password"
+            placeholder="••••••••"
+            [class.invalid]="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+          <span class="error-msg"
+            *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+            La contraseña es requerida
+          </span>
+        </div>
+
+        <div class="error-alert" *ngIf="error">{{ error }}</div>
+
+        <button type="submit" class="btn-submit" [disabled]="loading || loginForm.invalid">
+          {{ loading ? 'Verificando...' : 'Iniciar sesión' }}
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- OTP Modal Overlay -->
+  <div class="otp-overlay" *ngIf="showOtpModal" (click)="closeOtpModal()">
+    <div class="otp-modal" (click)="$event.stopPropagation()">
+      <button class="otp-close" (click)="closeOtpModal()">✕</button>
+
+      <div class="otp-modal-header">
+        <div class="otp-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <circle cx="12" cy="16" r="1"></circle>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <h2>Verificación OTP</h2>
+        <p>Ingresa el código de 6 dígitos enviado a</p>
+        <span class="otp-email">{{ pendingEmail }}</span>
+      </div>
+
+      <form [formGroup]="otpForm" (ngSubmit)="onVerifyOtp()">
+        <div class="otp-inputs">
+          <input type="text" [value]="otpDigits[0]" (input)="onDigitInput(0, $event)" (keydown.backspace)="onBackspace(0, $event)" id="otp-0" maxlength="1" class="otp-digit">
+          <input type="text" [value]="otpDigits[1]" (input)="onDigitInput(1, $event)" (keydown.backspace)="onBackspace(1, $event)" id="otp-1" maxlength="1" class="otp-digit">
+          <input type="text" [value]="otpDigits[2]" (input)="onDigitInput(2, $event)" (keydown.backspace)="onBackspace(2, $event)" id="otp-2" maxlength="1" class="otp-digit">
+          <input type="text" [value]="otpDigits[3]" (input)="onDigitInput(3, $event)" (keydown.backspace)="onBackspace(3, $event)" id="otp-3" maxlength="1" class="otp-digit">
+          <input type="text" [value]="otpDigits[4]" (input)="onDigitInput(4, $event)" (keydown.backspace)="onBackspace(4, $event)" id="otp-4" maxlength="1" class="otp-digit">
+          <input type="text" [value]="otpDigits[5]" (input)="onDigitInput(5, $event)" (keydown.backspace)="onBackspace(5, $event)" id="otp-5" maxlength="1" class="otp-digit">
+        </div>
+
+        <div class="otp-error" *ngIf="otpError">{{ otpError }}</div>
+
+        <button type="submit" class="btn-otp-submit" [disabled]="otpLoading || otpForm.invalid">
+          {{ otpLoading ? 'Verificando...' : 'Verificar código' }}
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>

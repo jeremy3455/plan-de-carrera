@@ -1,0 +1,120 @@
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h2>Exam<span>System</span></h2>
+      <p>Panel Admin</p>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a routerLink="/admin/create" routerLinkActive="active">
+        Crear Examen
+      </a>
+      <a routerLink="/admin/questions" routerLinkActive="active">
+        Gestionar Preguntas
+      </a>
+      <a routerLink="/admin/monitor" routerLinkActive="active">
+        Monitoreo
+      </a>
+    </nav>
+
+    <button class="btn-logout" (click)="logout()">Cerrar sesión</button>
+  </div>
+
+  <!-- Main content -->
+  <div class="main-content">
+    <div class="page-header">
+      <h1>Crear Nuevo Examen</h1>
+      <p>Configura los parámetros del examen antes de agregar preguntas</p>
+    </div>
+
+    <div class="form-wrapper">
+      <div class="form-card" *ngIf="examForm">
+        <form [formGroup]="examForm" (ngSubmit)="onSubmit()">
+
+          <div class="form-group">
+            <label>Título del examen</label>
+            <input type="text" formControlName="title" placeholder="Ej: Examen de Matemáticas I">
+            <span class="error-msg" *ngIf="examForm.get('title')?.invalid && examForm.get('title')?.touched">
+              El título es requerido (mínimo 3 caracteres)
+            </span>
+          </div>
+
+          <div class="form-group">
+            <label>Descripción</label>
+            <textarea formControlName="description"
+              placeholder="Describe el contenido del examen..."
+              rows="3"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Tema</label>
+            <div class="topic-grid">
+              <button type="button"
+                *ngFor="let topic of topics"
+                [class.active]="examForm.get('topicId')?.value === topic.id"
+                (click)="examForm.get('topicId')?.setValue(topic.id)">
+                {{ topic.name }}
+              </button>
+            </div>
+            <span class="error-msg" *ngIf="examForm.get('topicId')?.invalid && examForm.get('topicId')?.touched">
+              Selecciona un tema
+            </span>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Tiempo límite (minutos)</label>
+              <input type="number" formControlName="timeLimitMin" min="5" max="240" placeholder="30">
+              <span class="error-msg" *ngIf="examForm.get('timeLimitMin')?.invalid && examForm.get('timeLimitMin')?.touched">
+                Entre 5 y 240 minutos
+              </span>
+            </div>
+
+            <div class="form-group">
+              <label>Puntuación mínima (%)</label>
+              <input type="number" formControlName="passingScore" min="0" max="100" placeholder="60">
+              <span class="error-msg" *ngIf="examForm.get('passingScore')?.invalid && examForm.get('passingScore')?.touched">
+                Entre 0 y 100%
+              </span>
+            </div>
+          </div>
+
+          <!-- Preview -->
+          <div class="preview-card">
+            <h3>Vista previa</h3>
+            <div class="preview-content">
+              <h4>{{ examForm.get('title')?.value || 'Título del examen' }}</h4>
+              <p>{{ examForm.get('description')?.value || 'Sin descripción' }}</p>
+              <div class="preview-meta">
+                <span class="badge" *ngIf="examForm.get('topicId')?.value">
+                  {{ topics.find(t => t.id === examForm.get('topicId')?.value)?.name || '' }}
+                </span>
+                <span class="meta-item">&#9201; {{ examForm.get('timeLimitMin')?.value || 30 }} min</span>
+                <span class="meta-item">&#10003; Mínimo {{ examForm.get('passingScore')?.value || 60 }}%</span>
+              </div>
+            </div>
+          </div>
+  
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="cancel()">Cancelar</button>
+            <button type="submit" class="btn-submit" [disabled]="loading || examForm.invalid">
+              {{ loading ? 'Creando...' : 'Crear examen' }}
+            </button>
+          </div>
+  
+        </form>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="form-actions-fixed">
+    <button type="button" class="btn-cancel" (click)="cancel()">Cancelar</button>
+    <button type="button" class="btn-submit" [disabled]="loading || examForm.invalid" (click)="onSubmit()">
+      {{ loading ? 'Creando...' : 'Crear examen' }}
+    </button>
+  </div>
+</div>
